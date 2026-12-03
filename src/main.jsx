@@ -58,6 +58,7 @@ function App() {
   const [busy, setBusy] = useState(false);
   const [rolling, setRolling] = useState(false);
   const [result, setResult] = useState(null);
+  const [wheelColor, setWheelColor] = useState(null);
   const [error, setError] = useState("");
   const [connected, setConnected] = useState(false);
   const pendingResult = useRef(null);
@@ -95,10 +96,15 @@ function App() {
     setBusy(false);
     if (err) { setError(err.message.includes("已經抽過") ? "這個名字已經抽過了，不能重複抽籤。" : err.message); await loadDraws(); return; }
     pendingResult.current = data;
-    setResult(data);
-    setRolling(true);
-    setTimeout(() => setRolling(false), 5000);
-    await loadDraws();
+setResult(null);
+setWheelColor(data.color);
+setRolling(true);
+window.setTimeout(() => {
+  setRolling(false);
+  setResult(data);
+  pendingResult.current = null;
+}, 5300);
+await loadDraws();
   }
 
   if (!supabase) return <main className="page"><section className="panel setup"><h1>幸運色彩大轉盤</h1><p>網站程式已準備好，還需要連接免費 Supabase 資料庫才能啟用多人同步。</p><p>請先依照專案內的 README.md 完成設定，並填入 .env.local。</p></section></main>;
@@ -112,7 +118,7 @@ function App() {
         {ownDraw && <div className="notice">這個名字已經抽過：{ownDraw.color}色</div>}
         {error && <div className="error">{error}</div>}
         <div className="section-title wheel-heading"><span>02</span><div><h2>旋轉幸運轉盤</h2><p>指針停在哪個顏色，就是你的結果</p></div></div>
-        <Wheel spinning={rolling} selected={result?.color} onSpin={spin} disabled={!canSpin} />
+        <Wheel spinning={rolling} selected={wheelColor} onSpin={spin} disabled={!canSpin} />
         {result && <div className="result" style={{ borderColor: COLORS.find(c => c.name === result.color)?.hex }}>
           <div className="result-label"><Trophy size={17}/> 你的抽籤結果</div>
           <strong>{result.name}</strong><span>抽中</span><b style={{ color: COLORS.find(c => c.name === result.color)?.hex }}>{result.color}色</b>
